@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaWeb - Farmacia en Línea Dashboard (MXN)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ==================================== */
+        /* ESTILOS (CSS) - DISEÑO DASHBOARD ESTÉTICO */
+        /* ==================================== */
+        :root {
+            --color-primary-dark: #28a745; /* Verde Oscuro (Header) */
+            --color-primary-light: #4caf50; /* Verde claro (Éxito) */
+            --color-text-dark: #333;
+            --color-text-light: #f8f9fa;
+            --color-bg-dashboard: #f0f4f7; /* Fondo general del dashboard */
+            --color-card-bg: #ffffff;
+            --color-shadow: rgba(0, 0, 0, 0.15);
+            --color-danger: #e57373; /* Rojo suave */
+            --color-accent: #ffb74d; /* Naranja/Amarillo para stock */
+            --color-border: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--color-bg-dashboard);
+            color: var(--color-text-dark);
+            line-height: 1.6;
+        }
+
+        /* --- Header y Título Estilo NutriWeb --- */
+        header {
+            background-color: var(--color-primary-dark);
+            color: var(--color-text-light);
+            padding: 40px 0 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
+            position: relative;
+            /* Simula el fondo orgánico de la imagen */
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 50% 100%, 0 90%);
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin: 0;
+            font-weight: 800;
+        }
+
+        header p {
+            margin-top: 5px;
+            font-weight: 300;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: -20px auto 40px auto; /* Solapa ligeramente con el header */
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* --- Barra de Pestañas (Nav) --- */
+        #nav-tabs {
+            background-color: var(--color-card-bg);
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 10px var(--color-shadow);
+            margin-bottom: 0;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: flex-start;
+        }
+        
+        #nav-tabs button {
+            background: none;
+            border: none;
+            color: var(--color-text-dark);
+            padding: 10px 15px;
+            margin-right: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 6px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        #nav-tabs button.active {
+            background-color: var(--color-primary-light);
+            color: var(--color-text-light);
+        }
+        
+        #nav-tabs button:hover:not(.active) {
+            background-color: #e0e0e0;
+        }
+
+
+        /* --- Contenedor de Secciones (Cards) --- */
+        .section-container {
+            background-color: var(--color-card-bg);
+            padding: 30px;
+            border-radius: 0 8px 8px 8px; /* Esquinas redondas */
+            box-shadow: 0 8px 20px var(--color-shadow);
+            display: none;
+        }
+        .section-container.active {
+            display: block;
+        }
+        
+        .section-container h2 {
+            color: var(--color-primary-light);
+            border-bottom: 2px solid var(--color-border);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        /* --- Estilos de Formularios y Botones --- */
+        input[type="text"], input[type="number"], select, textarea {
+            width: calc(100% - 22px);
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+             border-color: var(--color-primary-light);
+             box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+             outline: none;
+        }
+
+        button.btn-action {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            transition: transform 0.2s, box-shadow 0.3s;
+            margin-right: 15px;
+        }
+        button.btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary-action {
+            background-color: var(--color-primary-light);
+        }
+        .btn-danger-action {
+            background-color: var(--color-danger);
+        }
+        .btn-secondary-action {
+            background-color: var(--color-accent);
+        }
+        
+        /* --- Listado de Inventario (Registro) --- */
+        #inventory-list {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .med-card {
+            background-color: var(--color-bg-dashboard);
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--color-primary-light);
+            transition: transform 0.2s;
+        }
+
+        .med-card strong {
+            font-size: 1.2rem;
+            display: block;
+            margin-bottom: 5px;
+            color: var(--color-text-dark);
+        }
+
+        .med-card .stock {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* --- Catálogo y Venta (Diseño de Producto) --- */
+        #product-catalogue {
+            display: grid;
+            grid-template-columns: 3fr 1fr; /* Catálogo más grande, Carrito más pequeño */
+            gap: 30px;
+        }
+
+        #catalogue-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background-color: var(--color-card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px var(--color-shadow);
+            border-top: 4px solid var(--color-accent);
+            transition: transform 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .product-card h3 {
+            font-size: 1.4rem;
+            color: var(--color-text-dark);
+        }
+        
+        .product-card .category {
+            font-size: 0.9em;
+            color: var(--color-primary-light);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .product-card .price {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--color-primary-dark);
+            margin-top: 10px;
+        }
+
+        .product-card .stock-info {
+            font-size: 0.95em;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+
+        .low-stock {
+            color: var(--color-danger);
+        }
+        .in-stock {
+            color: var(--color-primary-light);
+        }
+        
+        .add-to-cart {
+            margin-top: 15px;
+            padding: 10px 15px;
+            background-color: var(--color-accent);
+            color: var(--color-text-dark);
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        /* --- Módulo de Ventas (Carrito) --- */
+        #cart-container {
+            background-color: var(--color-bg-dashboard);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05); /* Sombra interna sutil */
+            height: fit-content;
+        }
+        
+        #cart-container h3 {
+            color: var(--color-text-dark);
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        #cart-list {
+            list-style: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        #cart-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dotted #ccc;
+            font-size: 0.95rem;
+        }
+
+        #cart-list li strong {
+            font-weight: 700;
+            color: var(--color-primary-dark);
+        }
+
+        #cart-total {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--color-danger);
+            display: block;
+            margin-top: 15px;
+            border-top: 2px solid var(--color-text-dark);
+            padding-top: 10px;
+        }
+
+        #finalize-sale {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        /* Responsiveness */
+        @media (max-width: 992px) {
+            #product-catalogue {
+                grid-template-columns: 1fr; 
+            }
+            .section-container {
+                padding: 20px;
+            }
+        }
+        
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>PharmaWeb 🏥</h1>
+        <p>Sistema de Gestión y Venta de Productos Farmacéuticos</p>
+    </header>
+
+    <main>
+        <nav id="nav-tabs">
+            <button id="nav-register" class="active">Registro de Inventario</button>
+            <button id="nav-catalogue">Catálogo y Ventas (Tienda)</button>
+        </nav>
+
+        <section id="register-section" class="section-container active">
+            <h2><span style="color: var(--color-text-dark);">📦</span> Dar de Alta y Gestionar Stock</h2>
+            
+            <form id="medicine-form">
+                <input type="hidden" id="medicine-id">
+                
+                <div style="display: flex; gap: 20px;">
+                    <div style="flex: 2;">
+                        <label for="med-name">Nombre del Producto:</label>
+                        <input type="text" id="med-name" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="med-category">Categoría:</label>
+                        <select id="med-category" required>
+                            <option value="Analgésico">Analgésico</option>
+                            <option value="Antibiótico">Antibiótico</option>
+                            <option value="Vitaminas">Vitaminas</option>
+                            <option value="Dermatológico">Dermatológico</option>
+                            <option value="Primeros Auxilios">Primeros Auxilios</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <label for="med-description">Descripción:</label>
+                <textarea id="med-description" rows="2" required></textarea>
+
+                <div style="display: flex; gap: 20px;">
+                    <div style="flex: 1;">
+                        <label for="med-price">Precio (MXN):</label>
+                        <input type="number" id="med-price" required min="0.01" step="0.01">
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="med-stock">Existencia (unidades):</label>
+                        <input type="number" id="med-stock" required min="0" step="1">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-action btn-primary-action" id="submit-btn">Registrar Producto</button>
+                <button type="button" class="btn-action btn-danger-action" id="cancel-btn" style="display: none;">Cancelar Edición</button>
+            </form>
+
+            <hr style="margin: 30px 0; border-color: var(--color-border);">
+
+            <h3 style="color: var(--color-text-dark);">Inventario en Almacén</h3>
+            <div id="inventory-list">
+                <p>No hay medicamentos registrados.</p>
+            </div>
+        </section>
+
+        <section id="catalogue-section" class="section-container">
+            <h2><span style="color: var(--color-text-dark);">🛍️</span> Catálogo de Productos y Módulo de Ventas</h2>
+            
+            <div id="product-catalogue">
+                
+                <div id="catalogue-items">
+                    <p>Cargando productos...</p>
+                </div>
+
+                <div id="cart-container">
+                    <h3>🛒 Carrito de Compras</h3>
+                    
+                    <ul id="cart-list">
+                        <li style="border-bottom: none;">Carrito vacío</li>
+                    </ul>
+
+                    <span id="cart-total">Total: $0.00 MXN</span>
+                    
+                    <button id="finalize-sale" class="btn-action btn-primary-action" style="background-color: var(--color-primary-dark);">Finalizar Venta</button>
+                    <button id="clear-cart" class="btn-action btn-danger-action" style="margin-top: 10px;">Vaciar Carrito</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* ==================================== */
+        /* LÓGICA (JAVASCRIPT) - GESTIÓN Y VENTAS */
+        /* (Actualizada para usar formato de moneda MXN) */
+        /* ==================================== */
+        
+        // Función de formato de moneda (Pesos Mexicanos)
+        const formatCurrency = (amount) => {
+            // Usamos Intl.NumberFormat para un formato correcto de moneda
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN'
+            }).format(amount);
+        };
+        
+        // --- BASE DE DATOS (Simulación en JS) ---
+        // Los valores aquí se interpretan como MXN
+        let inventory = [
+            { id: 1, name: 'Paracetamol 500mg', description: 'Alivio del dolor y fiebre.', price: 59.90, stock: 50, category: 'Analgésico' },
+            { id: 2, name: 'Amoxicilina 250mg', description: 'Antibiótico de amplio espectro.', price: 215.50, stock: 10, category: 'Antibiótico' },
+            { id: 3, name: 'Vitamina C 1000mg', description: 'Suplemento para el sistema inmune.', price: 189.00, stock: 120, category: 'Vitaminas' }
+        ];
+        let nextId = 4;
+        let cart = [];
+
+        // ====================================
+        // 1. FUNCIONES DE REGISTRO (CRUD)
+        // ====================================
+
+        function renderInventoryList() {
+            const listContainer = document.getElementById('inventory-list');
+            listContainer.innerHTML = '';
+
+            if (inventory.length === 0) {
+                listContainer.innerHTML = '<p>No hay medicamentos registrados.</p>';
+                return;
+            }
+
+            inventory.forEach(med => {
+                const card = document.createElement('div');
+                card.className = 'med-card';
+                
+                const stockColor = med.stock <= 10 ? 'var(--color-danger)' : 'var(--color-primary-light)';
+
+                card.innerHTML = `
+                    <strong>${med.name}</strong>
+                    <p style="font-size: 0.9em; margin: 0;">Categoría: ${med.category}</p>
+                    <p style="margin-bottom: 10px;">Precio: ${formatCurrency(med.price)}</p>
+                    <p style="margin: 0;">Existencia: <span class="stock" style="color: ${stockColor};">${med.stock} uds</span></p>
+                    <div style="margin-top: 10px;">
+                        <button onclick="editMedicine(${med.id})" class="btn-action btn-primary-action" style="padding: 5px 10px; font-size: 0.85rem;">Editar</button>
+                        <button onclick="deleteMedicine(${med.id})" class="btn-action btn-danger-action" style="padding: 5px 10px; font-size: 0.85rem;">Eliminar</button>
+                    </div>
+                `;
+                listContainer.appendChild(card);
+            });
+        }
+        
+        document.getElementById('medicine-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('medicine-id').value;
+            const newMedicine = {
+                name: document.getElementById('med-name').value,
+                description: document.getElementById('med-description').value,
+                price: parseFloat(document.getElementById('med-price').value),
+                stock: parseInt(document.getElementById('med-stock').value),
+                category: document.getElementById('med-category').value
+            };
+            
+            if (id) {
+                const index = inventory.findIndex(med => med.id === parseInt(id));
+                inventory[index] = { ...inventory[index], ...newMedicine };
+                alert(`Producto "${newMedicine.name}" actualizado.`);
+            } else {
+                newMedicine.id = nextId++;
+                inventory.push(newMedicine);
+                alert(`Producto "${newMedicine.name}" registrado con éxito.`);
+            }
+
+            this.reset();
+            document.getElementById('submit-btn').textContent = 'Registrar Producto';
+            document.getElementById('cancel-btn').style.display = 'none';
+            renderInventoryList();
+            renderCatalogue();
+        });
+        
+        function editMedicine(id) {
+            const med = inventory.find(m => m.id === id);
+            if (!med) return;
+
+            document.getElementById('medicine-id').value = med.id;
+            document.getElementById('med-name').value = med.name;
+            document.getElementById('med-description').value = med.description;
+            document.getElementById('med-price').value = med.price;
+            document.getElementById('med-stock').value = med.stock;
+            document.getElementById('med-category').value = med.category;
+
+            document.getElementById('submit-btn').textContent = 'Guardar Cambios';
+            document.getElementById('cancel-btn').style.display = 'inline-block';
+            document.getElementById('register-section').scrollIntoView({ behavior: 'smooth' });
+        }
+        window.editMedicine = editMedicine;
+
+        document.getElementById('cancel-btn').addEventListener('click', function() {
+            document.getElementById('medicine-form').reset();
+            document.getElementById('medicine-id').value = '';
+            document.getElementById('submit-btn').textContent = 'Registrar Producto';
+            this.style.display = 'none';
+        });
+
+        function deleteMedicine(id) {
+            if (confirm('¿Estás seguro de que deseas eliminar este producto del inventario?')) {
+                inventory = inventory.filter(med => med.id !== id);
+                renderInventoryList();
+                renderCatalogue();
+                alert('Producto eliminado correctamente.');
+            }
+        }
+        window.deleteMedicine = deleteMedicine;
+
+
+        // ====================================
+        // 2. FUNCIONES DE CATÁLOGO Y VENTA
+        // ====================================
+
+        function renderCatalogue() {
+            const catalogueContainer = document.getElementById('catalogue-items');
+            catalogueContainer.innerHTML = '';
+
+            if (inventory.length === 0) {
+                catalogueContainer.innerHTML = '<p>No hay productos disponibles en este momento.</p>';
+                return;
+            }
+
+            inventory.forEach(med => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                
+                const isAvailable = med.stock > 0;
+                const stockClass = med.stock <= 5 && med.stock > 0 ? 'low-stock' : (med.stock > 5 ? 'in-stock' : 'low-stock');
+                const stockText = isAvailable ? `${med.stock} en stock` : 'Agotado';
+                const buttonText = isAvailable ? 'Añadir al Carrito' : 'Agotado';
+
+                card.innerHTML = `
+                    <span class="category">${med.category}</span>
+                    <h3>${med.name}</h3>
+                    <p style="font-size: 0.9rem; color: #666;">${med.description.substring(0, 50)}...</p>
+                    <span class="stock-info ${stockClass}">${stockText}</span>
+                    <span class="price">${formatCurrency(med.price)}</span>
+                    <button class="add-to-cart" ${isAvailable ? '' : 'disabled'} 
+                            onclick="addToCart(${med.id})">${buttonText}</button>
+                `;
+                catalogueContainer.appendChild(card);
+            });
+        }
+        
+        function addToCart(id) {
+            const product = inventory.find(med => med.id === id);
+            if (!product || product.stock <= 0) {
+                alert('Producto no disponible o agotado.');
+                return;
+            }
+
+            const cartItem = cart.find(item => item.id === id);
+            
+            if (cartItem) {
+                if (product.stock > cartItem.quantity) {
+                    cartItem.quantity++;
+                } else {
+                    alert('No hay suficiente stock para añadir más unidades.');
+                    return;
+                }
+            } else {
+                cart.push({ id: product.id, name: product.name, price: product.price, quantity: 1 });
+            }
+
+            renderCart();
+        }
+        window.addToCart = addToCart;
+
+        function renderCart() {
+            const cartList = document.getElementById('cart-list');
+            const cartTotalElement = document.getElementById('cart-total');
+            cartList.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                cartList.innerHTML = '<li style="border-bottom: none;">Carrito vacío</li>';
+                cartTotalElement.textContent = 'Total: ' + formatCurrency(0);
+                return;
+            }
+
+            cart.forEach(item => {
+                const li = document.createElement('li');
+                const subtotal = item.price * item.quantity;
+                total += subtotal;
+
+                li.innerHTML = `
+                    <span>${item.name} (x${item.quantity})</span>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <strong>${formatCurrency(subtotal)}</strong>
+                        <button onclick="removeFromCart(${item.id})" class="btn-action btn-danger-action" style="padding: 3px 6px; font-size: 0.8rem; margin: 0;">-</button>
+                    </div>
+                `;
+                cartList.appendChild(li);
+            });
+
+            cartTotalElement.textContent = 'Total: ' + formatCurrency(total);
+        }
+        
+        function removeFromCart(id) {
+            const cartItem = cart.find(item => item.id === id);
+            if (!cartItem) return;
+
+            if (cartItem.quantity > 1) {
+                cartItem.quantity--;
+            } else {
+                cart = cart.filter(item => item.id !== id);
+            }
+
+            renderCart();
+        }
+        window.removeFromCart = removeFromCart;
+
+        document.getElementById('finalize-sale').addEventListener('click', function() {
+            if (cart.length === 0) {
+                alert('El carrito está vacío. No hay venta que procesar.');
+                return;
+            }
+
+            let successfulSale = true;
+            
+            cart.forEach(item => {
+                const invItem = inventory.find(med => med.id === item.id);
+                if (invItem) {
+                    invItem.stock -= item.quantity; 
+                } else {
+                    successfulSale = false;
+                }
+            });
+
+            if (successfulSale) {
+                const totalText = document.getElementById('cart-total').textContent;
+                cart = [];
+                renderCart();
+                renderInventoryList();
+                renderCatalogue();
+                
+                alert(`Venta finalizada con éxito. ${totalText}`);
+            } else {
+                alert('Error al procesar la venta. Inténtalo de nuevo.');
+            }
+        });
+        
+        document.getElementById('clear-cart').addEventListener('click', function() {
+            if (cart.length > 0) {
+                 if (confirm('¿Estás seguro de que deseas vaciar el carrito de compras?')) {
+                    cart = [];
+                    renderCart();
+                    alert('Carrito vaciado.');
+                 }
+            }
+        });
+
+
+        // ====================================
+        // 3. NAVEGACIÓN Y CÁLCULO INICIAL
+        // ====================================
+
+        document.getElementById('nav-register').addEventListener('click', function() {
+            switchSection('register-section', 'nav-register');
+        });
+        
+        document.getElementById('nav-catalogue').addEventListener('click', function() {
+            switchSection('catalogue-section', 'nav-catalogue');
+            renderCatalogue(); 
+        });
+
+        function switchSection(targetId, buttonId) {
+            document.querySelectorAll('.section-container').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(targetId).classList.add('active');
+
+            document.querySelectorAll('#nav-tabs button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(buttonId).classList.add('active');
+        }
+
+        // --- Inicialización ---
+        window.onload = function() {
+            renderInventoryList();
+            renderCatalogue();
+            renderCart();
+        };
+
+    </script>
+</body>
+</html>
